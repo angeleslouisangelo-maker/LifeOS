@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Productivity</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="manifest" href="../manifest.json">
+</head>
+<body>
+
+<h1>✅ Productivity Dashboard</h1>
+
+<a href="../index.html">← Back Home</a>
+
+<hr>
+
+<!-- TO DO LIST -->
+<section>
+    <h2>📝 To-Do List</h2>
+
+    <input type="text" id="todoInput" placeholder="New Task">
+    <button onclick="addTodo()">Add Task</button>
+
+    <ul id="todoList"></ul>
+</section>
+
+<hr>
+
+<!-- DAILY PLANNER -->
+<section>
+    <h2>📅 Daily Planner</h2>
+
+    <textarea
+        id="dailyPlan"
+        rows="6"
+        placeholder="Plan your day..."
+    ></textarea>
+
+    <br>
+
+    <button onclick="savePlanner()">
+        Save Planner
+    </button>
+</section>
+
+<hr>
+
+<!-- HABITS -->
+<section>
+    <h2>🔥 Habit Tracker</h2>
+
+    <input
+        type="text"
+        id="habitInput"
+        placeholder="New Habit"
+    >
+
+    <button onclick="addHabit()">
+        Add Habit
+    </button>
+
+    <ul id="habitList"></ul>
+</section>
+
+<hr>
+
+<!-- POMODORO -->
+<section>
+    <h2>🍅 Pomodoro Timer</h2>
+
+    <h1 id="timerDisplay">25:00</h1>
+
+    <button onclick="startPomodoro()">
+        Start
+    </button>
+
+    <button onclick="resetPomodoro()">
+        Reset
+    </button>
+</section>
+
+<hr>
+
+<!-- STATS -->
+<section>
+    <h2>📊 Progress Statistics</h2>
+
+    <p>Total Tasks: <span id="taskCount">0</span></p>
+
+    <p>Completed Tasks: <span id="completedCount">0</span></p>
+
+    <p>Completion Rate: <span id="completionRate">0%</span></p>
+</section>
+
+<script>
+
+let todos =
+JSON.parse(localStorage.getItem("todos")) || [];
+
+let habits =
+JSON.parse(localStorage.getItem("habits")) || [];
+
+document.getElementById("dailyPlan").value =
+localStorage.getItem("dailyPlan") || "";
+
+function saveData(){
+
+    localStorage.setItem(
+        "todos",
+        JSON.stringify(todos)
+    );
+
+    localStorage.setItem(
+        "habits",
+        JSON.stringify(habits)
+    );
+}
+
+function updateStats(){
+
+    let total = todos.length;
+
+    let completed =
+    todos.filter(t=>t.done).length;
+
+    let percent =
+    total === 0
+    ? 0
+    : Math.round((completed/total)*100);
+
+    document.getElementById(
+        "taskCount"
+    ).innerText = total;
+
+    document.getElementById(
+        "completedCount"
+    ).innerText = completed;
+
+    document.getElementById(
+        "completionRate"
+    ).innerText = percent + "%";
+}
+
+function renderTodos(){
+
+    let list =
+    document.getElementById("todoList");
+
+    list.innerHTML="";
+
+    todos.forEach((task,index)=>{
+
+        list.innerHTML += `
+        <li>
+
+            <input
+                type="checkbox"
+                ${task.done ? "checked" : ""}
+                onchange="toggleTask(${index})"
+            >
+
+            ${task.text}
+
+            <button
+                onclick="deleteTodo(${index})"
+            >
+                ❌
+            </button>
+
+        </li>
+        `;
+    });
+
+    updateStats();
+}
+
+function addTodo(){
+
+    let input =
+    document.getElementById("todoInput");
+
+    if(input.value.trim()==="") return;
+
+    todos.push({
+        text:input.value,
+        done:false
+    });
+
+    saveData();
+    renderTodos();
+
+    input.value="";
+}
+
+function toggleTask(index){
+
+    todos[index].done =
+    !todos[index].done;
+
+    saveData();
+    renderTodos();
+}
+
+function deleteTodo(index){
+
+    todos.splice(index,1);
+
+    saveData();
+    renderTodos();
+}
+
+function savePlanner(){
+
+    localStorage.setItem(
+        "dailyPlan",
+        document.getElementById(
+            "dailyPlan"
+        ).value
+    );
+
+    alert("Planner Saved!");
+}
+
+function renderHabits(){
+
+    let list =
+    document.getElementById("habitList");
+
+    list.innerHTML="";
+
+    habits.forEach((habit,index)=>{
+
+        list.innerHTML += `
+        <li>
+
+            <input
+                type="checkbox"
+                ${habit.done ? "checked" : ""}
+                onchange="toggleHabit(${index})"
+            >
+
+            ${habit.name}
+
+            <button
+                onclick="deleteHabit(${index})"
+            >
+                ❌
+            </button>
+
+        </li>
+        `;
+    });
+}
+
+function addHabit(){
+
+    let input =
+    document.getElementById("habitInput");
+
+    if(input.value.trim()==="") return;
+
+    habits.push({
+        name:input.value,
+        done:false
+    });
+
+    saveData();
+    renderHabits();
+
+    input.value="";
+}
+
+function toggleHabit(index){
+
+    habits[index].done =
+    !habits[index].done;
+
+    saveData();
+    renderHabits();
+}
+
+function deleteHabit(index){
+
+    habits.splice(index,1);
+
+    saveData();
+    renderHabits();
+}
+
+let timer;
+let seconds = 1500;
+
+function updateTimer(){
+
+    let mins =
+    Math.floor(seconds/60);
+
+    let secs =
+    seconds%60;
+
+    document.getElementById(
+        "timerDisplay"
+    ).innerText =
+    String(mins).padStart(2,"0")
+    + ":" +
+    String(secs).padStart(2,"0");
+}
+
+function startPomodoro(){
+
+    clearInterval(timer);
+
+    timer = setInterval(()=>{
+
+        if(seconds>0){
+
+            seconds--;
+
+            updateTimer();
+
+        } else {
+
+            clearInterval(timer);
+
+            alert(
+                "Pomodoro Session Complete!"
+            );
+        }
+
+    },1000);
+}
+
+function resetPomodoro(){
+
+    clearInterval(timer);
+
+    seconds = 1500;
+
+    updateTimer();
+}
+
+renderTodos();
+renderHabits();
+updateTimer();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Finance Dashboard</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="manifest" href="../manifest.json">
+</head>
+<body>
+
+<h1>💰 Finance Dashboard</h1>
+
+<a href="../index.html">← Back Home</a>
+
+<hr>
+
+<section>
+    <h2>💵 Add Income</h2>
+
+    <input
+        type="text"
+        id="incomeSource"
+        placeholder="Income Source"
+    >
+
+    <input
+        type="number"
+        id="incomeAmount"
+        placeholder="Amount"
+    >
+
+    <button onclick="addIncome()">
+        Add Income
+    </button>
+</section>
+
+<hr>
+
+<section>
+    <h2>💸 Add Expense</h2>
+
+    <input
+        type="text"
+        id="expenseName"
+        placeholder="Expense Name"
+    >
+
+    <input
+        type="number"
+        id="expenseAmount"
+        placeholder="Amount"
+    >
+
+    <button onclick="addExpense()">
+        Add Expense
+    </button>
+</section>
+
+<hr>
+
+<section>
+
+    <h2>🎯 Savings Goal</h2>
+
+    <input
+        type="number"
+        id="goalAmount"
+        placeholder="Target Savings"
+    >
+
+    <button onclick="saveGoal()">
+        Set Goal
+    </button>
+
+    <br><br>
+
+    <div class="progress-container">
+        <div
+            id="progressBar"
+            class="progress-bar"
+        ></div>
+    </div>
+
+    <p id="goalText"></p>
+
+</section>
+
+<hr>
+
+<section>
+
+    <h2>📊 Financial Summary</h2>
+
+    <p>
+        Total Income:
+        ₱<span id="totalIncome">0</span>
+    </p>
+
+    <p>
+        Total Expenses:
+        ₱<span id="totalExpenses">0</span>
+    </p>
+
+    <p>
+        Balance:
+        ₱<span id="balance">0</span>
+    </p>
+
+    <br>
+
+    <button onclick="clearTransactions()">
+        🗑️ Clear All Transactions
+    </button>
+
+</section>
+
+<hr>
+
+<section>
+
+    <h2>📋 Transactions</h2>
+
+    <ul id="transactionList"></ul>
+
+</section>
+
+<script>
+
+let income =
+JSON.parse(
+localStorage.getItem("income")
+) || [];
+
+let expenses =
+JSON.parse(
+localStorage.getItem("expenses")
+) || [];
+
+let savingsGoal =
+Number(
+localStorage.getItem(
+"savingsGoal"
+)
+) || 0;
+
+function saveData(){
+
+    localStorage.setItem(
+        "income",
+        JSON.stringify(income)
+    );
+
+    localStorage.setItem(
+        "expenses",
+        JSON.stringify(expenses)
+    );
+
+    localStorage.setItem(
+        "savingsGoal",
+        savingsGoal
+    );
+}
+
+function addIncome(){
+
+    const source =
+    document.getElementById(
+        "incomeSource"
+    ).value;
+
+    const amount =
+    Number(
+    document.getElementById(
+        "incomeAmount"
+    ).value
+    );
+
+    if(
+        source.trim()==="" ||
+        amount<=0
+    ) return;
+
+    income.push({
+        source,
+        amount
+    });
+
+    saveData();
+    render();
+
+    incomeSource.value="";
+    incomeAmount.value="";
+}
+
+function addExpense(){
+
+    const name =
+    document.getElementById(
+        "expenseName"
+    ).value;
+
+    const amount =
+    Number(
+    document.getElementById(
+        "expenseAmount"
+    ).value
+    );
+
+    if(
+        name.trim()==="" ||
+        amount<=0
+    ) return;
+
+    expenses.push({
+        name,
+        amount
+    });
+
+    saveData();
+    render();
+
+    expenseName.value="";
+    expenseAmount.value="";
+}
+
+function deleteIncome(index){
+
+    if(
+        !confirm(
+        "Delete this income?"
+        )
+    ) return;
+
+    income.splice(index,1);
+
+    saveData();
+    render();
+}
+
+function deleteExpense(index){
+
+    if(
+        !confirm(
+        "Delete this expense?"
+        )
+    ) return;
+
+    expenses.splice(index,1);
+
+    saveData();
+    render();
+}
+
+function clearTransactions(){
+
+    if(
+        !confirm(
+        "Delete ALL transactions?"
+        )
+    ) return;
+
+    income = [];
+    expenses = [];
+
+    saveData();
+    render();
+}
+
+function saveGoal(){
+
+    savingsGoal =
+    Number(
+    document.getElementById(
+        "goalAmount"
+    ).value
+    );
+
+    saveData();
+    render();
+}
+
+function render(){
+
+    const totalIncome =
+    income.reduce(
+        (sum,item)=>
+        sum + item.amount,
+        0
+    );
+
+    const totalExpenses =
+    expenses.reduce(
+        (sum,item)=>
+        sum + item.amount,
+        0
+    );
+
+    const balance =
+    totalIncome -
+    totalExpenses;
+
+    document.getElementById(
+        "totalIncome"
+    ).innerText =
+    totalIncome.toFixed(2);
+
+    document.getElementById(
+        "totalExpenses"
+    ).innerText =
+    totalExpenses.toFixed(2);
+
+    document.getElementById(
+        "balance"
+    ).innerText =
+    balance.toFixed(2);
+
+    document.getElementById(
+        "goalAmount"
+    ).value =
+    savingsGoal || "";
+
+    const list =
+    document.getElementById(
+        "transactionList"
+    );
+
+    list.innerHTML="";
+
+    income.forEach(
+    (item,index)=>{
+
+        list.innerHTML += `
+        <li>
+            ✅ Income:
+            ${item.source}
+            - ₱${item.amount.toFixed(2)}
+
+            <button
+            onclick=
+            "deleteIncome(${index})">
+            ❌
+            </button>
+        </li>
+        `;
+    });
+
+    expenses.forEach(
+    (item,index)=>{
+
+        list.innerHTML += `
+        <li>
+            ❌ Expense:
+            ${item.name}
+            - ₱${item.amount.toFixed(2)}
+
+            <button
+            onclick=
+            "deleteExpense(${index})">
+            ❌
+            </button>
+        </li>
+        `;
+    });
+
+    let percent = 0;
+
+    if(
+        savingsGoal > 0
+    ){
+        percent =
+        Math.min(
+            (balance /
+            savingsGoal)
+            *100,
+            100
+        );
+    }
+
+    document.getElementById(
+        "progressBar"
+    ).style.width =
+    percent + "%";
+
+    document.getElementById(
+        "goalText"
+    ).innerText =
+
+    savingsGoal > 0
+
+    ?
+
+    `₱${balance.toFixed(2)} saved out of ₱${savingsGoal.toFixed(2)} (${percent.toFixed(0)}%)`
+
+    :
+
+    "No savings goal set.";
+}
+
+render();
+
+</script>
+
+</body>
+</html>

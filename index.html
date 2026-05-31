@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LifeOS Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+
+<header>
+    <h1>🚀 LifeOS Dashboard</h1>
+
+    <button onclick="toggleTheme()">
+        🌙 Toggle Theme
+    </button>
+
+    <button onclick="exportData()">
+        📦 Backup Data
+    </button>
+
+    <input type="file" onchange="importData(event)">
+
+<input type="text" id="globalSearch" placeholder="Search LifeOS..." onkeyup="globalSearch()">
+<div id="searchResults"></div>
+</header>
+
+<hr>
+
+<section class="dashboard">
+
+    <a href="pages/school.html" class="card">
+        🎓 School
+        <p id="schoolStats">Loading...</p>
+    </a>
+
+    <a href="pages/productivity.html" class="card">
+        ✅ Productivity
+        <p id="prodStats">Loading...</p>
+    </a>
+
+    <a href="pages/notes.html" class="card">
+        📝 Notes
+        <p id="noteStats">Loading...</p>
+    </a>
+
+    <a href="pages/finance.html" class="card">
+        💰 Finance
+        <p id="financeStats">Loading...</p>
+    </a>
+
+    <a href="pages/creator.html" class="card">
+        📱 Creator
+        <p id="creatorStats">Loading...</p>
+    </a>
+
+    <a href="pages/ai.html" class="card">
+    🤖 AI Assistant
+    <p>Smart study + notes helper</p>
+</a>
+
+<div class="card">
+    📊 Life Analytics
+    <p id="analytics">Loading...</p>
+</div>
+
+</section>
+
+<script src="script.js"></script>
+
+<nav class="bottom-nav">
+
+    <a href="index.html">🏠</a>
+    <a href="pages/school.html">🎓</a>
+    <a href="pages/productivity.html">✅</a>
+    <a href="pages/notes.html">📝</a>
+    <a href="pages/finance.html">💰</a>
+    <a href="pages/creator.html">📱</a>
+    <a href="pages/ai.html">🤖</a>
+
+</nav>
+
+</body>
+</html>

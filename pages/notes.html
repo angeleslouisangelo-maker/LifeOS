@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Notes</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="manifest" href="../manifest.json">
+</head>
+<body>
+
+<h1>📝 Notes Center</h1>
+
+<a href="../index.html">← Back Home</a>
+
+<hr>
+
+<section>
+
+    <h2>Create Note</h2>
+
+    <input
+        type="text"
+        id="noteTitle"
+        placeholder="Title"
+    >
+
+    <select id="noteCategory">
+
+        <option>Quick Note</option>
+        <option>Lecture Note</option>
+        <option>Idea Vault</option>
+
+    </select>
+
+    <input
+        type="text"
+        id="noteTag"
+        placeholder="Tag"
+    >
+
+    <br><br>
+
+    <textarea
+        id="noteContent"
+        rows="8"
+        placeholder="Write your note..."
+    ></textarea>
+
+    <br>
+
+    <button onclick="saveNote()">
+        Save Note
+    </button>
+
+</section>
+
+<hr>
+
+<section>
+
+    <h2>🔍 Search Notes</h2>
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Search..."
+        onkeyup="renderNotes()"
+    >
+
+</section>
+
+<hr>
+
+<section>
+
+    <h2>📚 My Notes</h2>
+
+    <div id="notesContainer"></div>
+
+</section>
+
+<script>
+
+let notes =
+JSON.parse(
+localStorage.getItem("notes")
+) || [];
+
+function saveStorage(){
+
+    localStorage.setItem(
+        "notes",
+        JSON.stringify(notes)
+    );
+}
+
+function saveNote(){
+
+    const title =
+    document.getElementById(
+        "noteTitle"
+    ).value;
+
+    const category =
+    document.getElementById(
+        "noteCategory"
+    ).value;
+
+    const tag =
+    document.getElementById(
+        "noteTag"
+    ).value;
+
+    const content =
+    document.getElementById(
+        "noteContent"
+    ).value;
+
+    if(
+        title.trim()==="" ||
+        content.trim()===""
+    ){
+        alert("Fill in title and content.");
+        return;
+    }
+
+    notes.unshift({
+
+        title,
+        category,
+        tag,
+        content,
+
+        created:
+        new Date()
+        .toLocaleString()
+
+    });
+
+    saveStorage();
+
+    renderNotes();
+
+    noteTitle.value="";
+    noteTag.value="";
+    noteContent.value="";
+}
+
+function deleteNote(index){
+
+    if(
+        !confirm(
+        "Delete this note?"
+        )
+    ) return;
+
+    notes.splice(index,1);
+
+    saveStorage();
+
+    renderNotes();
+}
+
+function exportNote(index){
+
+    const note = notes[index];
+
+    const text =
+
+`TITLE: ${note.title}
+
+CATEGORY: ${note.category}
+
+TAG: ${note.tag}
+
+DATE: ${note.created}
+
+---------------------
+
+${note.content}`;
+
+    const blob =
+    new Blob([text],
+    {type:"text/plain"});
+
+    const url =
+    URL.createObjectURL(blob);
+
+    const a =
+    document.createElement("a");
+
+    a.href = url;
+
+    a.download =
+    note.title + ".txt";
+
+    a.click();
+
+    URL.revokeObjectURL(url);
+}
+
+function renderNotes(){
+
+    const search =
+    document
+    .getElementById(
+        "searchInput"
+    )
+    .value
+    .toLowerCase();
+
+    const container =
+    document.getElementById(
+        "notesContainer"
+    );
+
+    container.innerHTML="";
+
+    notes.forEach(
+    (note,index)=>{
+
+        const matches =
+
+        note.title
+        .toLowerCase()
+        .includes(search)
+
+        ||
+
+        note.content
+        .toLowerCase()
+        .includes(search)
+
+        ||
+
+        note.tag
+        .toLowerCase()
+        .includes(search);
+
+        if(!matches) return;
+
+        container.innerHTML += `
+
+        <div class="note-card">
+
+            <h3>
+                ${note.title}
+            </h3>
+
+            <p>
+                <strong>
+                ${note.category}
+                </strong>
+            </p>
+
+            <p>
+                🏷️ ${note.tag}
+            </p>
+
+            <p>
+                ${note.content}
+            </p>
+
+            <small>
+                ${note.created}
+            </small>
+
+            <br><br>
+
+            <button
+            onclick=
+            "exportNote(${index})">
+            📄 Export
+            </button>
+
+            <button
+            onclick=
+            "deleteNote(${index})">
+            ❌ Delete
+            </button>
+
+        </div>
+        `;
+    });
+}
+
+renderNotes();
+
+</script>
+
+</body>
+</html>

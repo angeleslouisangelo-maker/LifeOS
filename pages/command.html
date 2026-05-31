@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LifeOS Command Center</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<h1>🧠 LifeOS Command Center</h1>
+
+<a href="../index.html">← Back Home</a>
+
+<hr>
+
+<section>
+
+    <h2>⚡ Ask LifeOS AI</h2>
+
+    <textarea id="input" rows="4" placeholder="Ask: plan my day, summarize life, analyze my habits..."></textarea>
+
+    <button onclick="runBrain()">Run Analysis</button>
+
+    <p id="output"></p>
+
+</section>
+
+<script>
+
+function get(key){
+    return JSON.parse(localStorage.getItem(key)) || [];
+}
+
+function runBrain(){
+
+    const input =
+    document.getElementById("input").value.toLowerCase();
+
+    const todos = get("todos");
+    const habits = get("habits");
+    const income = get("income");
+    const expenses = get("expenses");
+    const notes = get("notes");
+
+    let response = "";
+
+    // 🧠 DAILY PLANNER AI
+    if(input.includes("plan my day")){
+
+        const pending = todos.filter(t=>!t.done);
+
+        response =
+        "🧠 Suggested Plan:\n\n" +
+        pending.slice(0,5).map(t=>"• "+t.text).join("\n") +
+        "\n\nFocus on top 3 tasks first.";
+    }
+
+    // 📊 PRODUCTIVITY ANALYSIS
+    else if(input.includes("productivity")){
+
+        const done = todos.filter(t=>t.done).length;
+
+        response =
+        `📊 Productivity Report:
+        Tasks Done: ${done}
+        Pending: ${todos.length - done}
+        Habit Count: ${habits.length}`;
+    }
+
+    // 💰 FINANCE ANALYSIS
+    else if(input.includes("finance")){
+
+        const totalIncome =
+        income.reduce((a,b)=>a+b.amount,0);
+
+        const totalExpense =
+        expenses.reduce((a,b)=>a+b.amount,0);
+
+        response =
+        `💰 Finance Report:
+        Income: ₱${totalIncome}
+        Expenses: ₱${totalExpense}
+        Balance: ₱${totalIncome-totalExpense}`;
+    }
+
+    // 📝 SUMMARY MODE
+    else if(input.includes("summarize")){
+
+        response =
+        "📝 Notes Summary:\n" +
+        notes.slice(0,3).map(n=>"• "+n.title).join("\n");
+    }
+
+    // DEFAULT
+    else{
+        response =
+        "Try commands like:\n" +
+        "- plan my day\n" +
+        "- productivity\n" +
+        "- finance\n" +
+        "- summarize";
+    }
+
+    document.getElementById("output").innerText = response;
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Content Creator Hub</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="manifest" href="../manifest.json">
+</head>
+<body>
+
+<h1>📱 Content Creator Hub</h1>
+
+<a href="../index.html">← Back Home</a>
+
+<hr>
+
+<!-- VIDEO IDEAS -->
+<section>
+
+    <h2>🎬 Video Ideas</h2>
+
+    <input
+        type="text"
+        id="ideaInput"
+        placeholder="New Video Idea"
+    >
+
+    <button onclick="addIdea()">
+        Add Idea
+    </button>
+
+    <ul id="ideaList"></ul>
+
+</section>
+
+<hr>
+
+<!-- VIRAL HOOKS -->
+<section>
+
+    <h2>🔥 Viral Hook Library</h2>
+
+    <input
+        type="text"
+        id="hookInput"
+        placeholder="Enter Hook"
+    >
+
+    <button onclick="addHook()">
+        Add Hook
+    </button>
+
+    <ul id="hookList"></ul>
+
+</section>
+
+<hr>
+
+<!-- UPLOAD TRACKER -->
+<section>
+
+    <h2>📤 Upload Tracker</h2>
+
+    <input
+        type="text"
+        id="uploadTitle"
+        placeholder="Video Title"
+    >
+
+    <button onclick="addUpload()">
+        Mark Uploaded
+    </button>
+
+    <ul id="uploadList"></ul>
+
+</section>
+
+<hr>
+
+<!-- EARNINGS -->
+<section>
+
+    <h2>💵 Earnings Tracker</h2>
+
+    <input
+        type="number"
+        id="earningInput"
+        placeholder="Amount"
+    >
+
+    <button onclick="addEarning()">
+        Add Earnings
+    </button>
+
+    <p>
+        Total Earnings:
+        ₱<span id="totalEarnings">0</span>
+    </p>
+
+</section>
+
+<hr>
+
+<!-- STATS -->
+<section>
+
+    <h2>📊 Creator Stats</h2>
+
+    <p>
+        Total Ideas:
+        <span id="ideaCount">0</span>
+    </p>
+
+    <p>
+        Total Hooks:
+        <span id="hookCount">0</span>
+    </p>
+
+    <p>
+        Uploaded Videos:
+        <span id="uploadCount">0</span>
+    </p>
+
+</section>
+
+<script>
+
+let ideas =
+JSON.parse(
+localStorage.getItem("ideas")
+) || [];
+
+let hooks =
+JSON.parse(
+localStorage.getItem("hooks")
+) || [];
+
+let uploads =
+JSON.parse(
+localStorage.getItem("uploads")
+) || [];
+
+let earnings =
+JSON.parse(
+localStorage.getItem("earnings")
+) || [];
+
+function saveData(){
+
+    localStorage.setItem(
+        "ideas",
+        JSON.stringify(ideas)
+    );
+
+    localStorage.setItem(
+        "hooks",
+        JSON.stringify(hooks)
+    );
+
+    localStorage.setItem(
+        "uploads",
+        JSON.stringify(uploads)
+    );
+
+    localStorage.setItem(
+        "earnings",
+        JSON.stringify(earnings)
+    );
+}
+
+function addIdea(){
+
+    const value =
+    document.getElementById(
+        "ideaInput"
+    ).value;
+
+    if(value.trim()==="") return;
+
+    ideas.push(value);
+
+    saveData();
+    render();
+
+    ideaInput.value="";
+}
+
+function addHook(){
+
+    const value =
+    document.getElementById(
+        "hookInput"
+    ).value;
+
+    if(value.trim()==="") return;
+
+    hooks.push(value);
+
+    saveData();
+    render();
+
+    hookInput.value="";
+}
+
+function addUpload(){
+
+    const value =
+    document.getElementById(
+        "uploadTitle"
+    ).value;
+
+    if(value.trim()==="") return;
+
+    uploads.push({
+        title:value,
+        date:new Date()
+        .toLocaleDateString()
+    });
+
+    saveData();
+    render();
+
+    uploadTitle.value="";
+}
+
+function addEarning(){
+
+    const amount =
+    Number(
+    document.getElementById(
+        "earningInput"
+    ).value
+    );
+
+    if(amount<=0) return;
+
+    earnings.push(amount);
+
+    saveData();
+    render();
+
+    earningInput.value="";
+}
+
+function deleteIdea(index){
+
+    ideas.splice(index,1);
+
+    saveData();
+    render();
+}
+
+function deleteHook(index){
+
+    hooks.splice(index,1);
+
+    saveData();
+    render();
+}
+
+function deleteUpload(index){
+
+    uploads.splice(index,1);
+
+    saveData();
+    render();
+}
+
+function render(){
+
+    const ideaList =
+    document.getElementById(
+        "ideaList"
+    );
+
+    const hookList =
+    document.getElementById(
+        "hookList"
+    );
+
+    const uploadList =
+    document.getElementById(
+        "uploadList"
+    );
+
+    ideaList.innerHTML="";
+    hookList.innerHTML="";
+    uploadList.innerHTML="";
+
+    ideas.forEach(
+    (idea,index)=>{
+
+        ideaList.innerHTML += `
+        <li>
+            ${idea}
+
+            <button
+            onclick=
+            "deleteIdea(${index})">
+            ❌
+            </button>
+        </li>
+        `;
+    });
+
+    hooks.forEach(
+    (hook,index)=>{
+
+        hookList.innerHTML += `
+        <li>
+            ${hook}
+
+            <button
+            onclick=
+            "deleteHook(${index})">
+            ❌
+            </button>
+        </li>
+        `;
+    });
+
+    uploads.forEach(
+    (upload,index)=>{
+
+        uploadList.innerHTML += `
+        <li>
+            ${upload.title}
+            (${upload.date})
+
+            <button
+            onclick=
+            "deleteUpload(${index})">
+            ❌
+            </button>
+        </li>
+        `;
+    });
+
+    const total =
+    earnings.reduce(
+        (sum,val)=>
+        sum+val,
+        0
+    );
+
+    document.getElementById(
+        "totalEarnings"
+    ).innerText =
+    total.toFixed(2);
+
+    document.getElementById(
+        "ideaCount"
+    ).innerText =
+    ideas.length;
+
+    document.getElementById(
+        "hookCount"
+    ).innerText =
+    hooks.length;
+
+    document.getElementById(
+        "uploadCount"
+    ).innerText =
+    uploads.length;
+}
+
+render();
+
+</script>
+
+</body>
+</html>

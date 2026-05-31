@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LifeOS AI</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<h1>🤖 LifeOS AI Assistant</h1>
+
+<a href="../index.html">← Back Home</a>
+
+<hr>
+
+<section>
+
+    <h2>💬 Chat with AI</h2>
+
+    <textarea id="prompt" rows="4" placeholder="Ask something..."></textarea>
+
+    <button onclick="askAI()">Ask AI</button>
+
+    <p id="response"></p>
+
+</section>
+
+<hr>
+
+<section>
+
+    <h2>📝 Note Summarizer</h2>
+
+    <textarea id="noteText" rows="6" placeholder="Paste notes here..."></textarea>
+
+    <button onclick="summarize()">Summarize</button>
+
+    <p id="summary"></p>
+
+</section>
+
+<script src="../script.js"></script>
+
+<script>
+
+async function askAI(){
+
+    const prompt =
+    document.getElementById("prompt").value;
+
+    const output =
+    document.getElementById("response");
+
+    output.innerText = "Thinking... 🤖";
+
+    try {
+
+        const res = await fetch("/.netlify/functions/ai", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ prompt })
+        });
+
+        const text = await res.text();
+        const data = JSON.parse(text);
+
+        if(data.error){
+            throw new Error(data.error);
+        }
+
+        output.innerText = data.reply;
+
+    } catch (err) {
+
+        output.innerText =
+        "❌ AI Error: " + err.message;
+    }
+}
+
+function summarize(){
+
+    const text =
+    document.getElementById("noteText").value;
+
+    let words = text.split(" ");
+
+    let summary = words.slice(0, 40).join(" ") + "...";
+
+    document.getElementById("summary").innerText =
+        "Summary: " + summary;
+}
+
+</script>
+
+</body>
+</html>
